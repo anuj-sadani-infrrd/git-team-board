@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Git Team Dashboard</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- DataTables CSS and JS -->
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap5.min.css">
+    <script type="text/javascript" src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/responsive/2.5.0/js/responsive.bootstrap5.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #2C3E50 0%, #34495E 100%);
+            min-height: 100vh;
+        }
+        
+        .dashboard-container {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(44, 62, 80, 0.3);
+            margin: 20px;
+            overflow: hidden;
+        }
+        
+        .navbar-custom {
+            background: linear-gradient(135deg, #2C3E50 0%, #34495E 100%);
+            border: none;
+            box-shadow: 0 4px 20px rgba(44, 62, 80, 0.4);
+        }
+        
+        .navbar-brand {
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: #FFFFFF !important;
+        }
+        
+        .stats-card {
+            background: #FFFFFF;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(44, 62, 80, 0.15);
+            border: 1px solid rgba(44, 62, 80, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(44, 62, 80, 0.25);
+        }
+        
+        .stats-card .card-body {
+            padding: 1.5rem;
+        }
+        
+        .stats-number {
+            font-family: 'Inter', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stats-label {
+            color: #7F8C8D;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.875rem;
+        }
+        
+        .content-card {
+            background: #FFFFFF;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(44, 62, 80, 0.15);
+            border: 1px solid rgba(44, 62, 80, 0.1);
+            overflow: hidden;
+        }
+        
+        .content-card .card-header {
+            background: linear-gradient(135deg, #F8F9FA 0%, #ECF0F1 100%);
+            border-bottom: 1px solid rgba(44, 62, 80, 0.2);
+            padding: 1.25rem 1.5rem;
+        }
+        
+        .content-card .card-title {
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            color: #2C3E50;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .status-badge {
+            padding: 0.375rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .status-success { 
+            background: linear-gradient(135deg, #E8F5E8 0%, #D5E8D5 100%);
+            color: #27AE60;
+            border: 1px solid #D5E8D5;
+        }
+        
+        .status-failure { 
+            background: linear-gradient(135deg, #F8E8E8 0%, #E8D5D5 100%);
+            color: #E74C3C;
+            border: 1px solid #E8D5D5;
+        }
+        
+        .status-pending { 
+            background: linear-gradient(135deg, #F8F5E8 0%, #E8E5D5 100%);
+            color: #F39C12;
+            border: 1px solid #E8E5D5;
+        }
+        
+        .status-attention { 
+            background: linear-gradient(135deg, #F8E8E8 0%, #E8D5D5 100%);
+            color: #E74C3C;
+            border: 1px solid #E8D5D5;
+        }
+        
+        .btn-custom {
+            border-radius: 25px;
+            padding: 0.5rem 1.25rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+        }
+        
+        .btn-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+        
+        .btn-primary-custom {
+            background: linear-gradient(135deg, #3498DB 0%, #2980B9 100%);
+            color: #FFFFFF;
+        }
+        
+        .btn-secondary-custom {
+            background: linear-gradient(135deg, #95A5A6 0%, #7F8C8D 100%);
+            color: #FFFFFF;
+        }
+        
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #FFFFFF;
+            font-size: 0.875rem;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-dot.connected {
+            background-color: #27AE60;
+        }
+        
+        .status-dot.disconnected {
+            background-color: #E74C3C;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .table-custom {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .table-custom thead th {
+            background: linear-gradient(135deg, #F8F9FA 0%, #ECF0F1 100%);
+            border: none;
+            font-weight: 600;
+            color: #2C3E50;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.75rem;
+        }
+        
+        .table-custom tbody tr {
+            transition: background-color 0.3s ease;
+        }
+        
+        .table-custom tbody tr:hover {
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+        
+        /* PR Table specific styling */
+        .pr-table {
+            font-size: 0.875rem;
+        }
+        
+        .pr-table thead th {
+            font-size: 0.75rem;
+            padding: 0.5rem 0.75rem;
+        }
+        
+        .pr-table tbody td {
+            padding: 0.5rem 0.75rem;
+            vertical-align: middle;
+        }
+        
+        .pr-table .title-cell {
+            max-width: 300px;
+            min-width: 200px;
+            font-size: 0.8rem;
+            line-height: 1.3;
+        }
+        
+        .pr-table .author-cell {
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .pr-table .repo-cell {
+            font-size: 0.75rem;
+            color: #7F8C8D;
+        }
+        
+        .pr-table .status-cell {
+            font-size: 0.75rem;
+        }
+        
+        .pr-table .actions-cell {
+            width: 80px;
+        }
+        
+        .pr-table .btn-group-sm .btn {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+        }
+        
+        .modal-custom {
+            max-width: 90% !important;
+            width: 800px !important;
+        }
+        
+        .modal-custom .modal-content {
+            border-radius: 20px;
+            border: none;
+            box-shadow: 0 25px 50px rgba(44, 62, 80, 0.4);
+            background: #FFFFFF;
+            backdrop-filter: blur(10px);
+            z-index: 1051;
+            position: relative;
+        }
+        
+        .modal-custom .modal-header {
+            background: linear-gradient(135deg, #2C3E50 0%, #34495E 100%);
+            color: #FFFFFF;
+            border-radius: 20px 20px 0 0;
+            padding: 1.5rem 2rem;
+        }
+        
+        .modal-custom .modal-title {
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            font-size: 1.25rem;
+        }
+        
+        .modal-custom .modal-body {
+            padding: 2rem;
+            background: #FFFFFF;
+        }
+        
+        .modal-custom .modal-footer {
+            padding: 1.5rem 2rem;
+            background: #F8F9FA;
+            border-top: 1px solid rgba(44, 62, 80, 0.1);
+            border-radius: 0 0 20px 20px;
+        }
+        
+        .modal-backdrop {
+            background-color: rgba(44, 62, 80, 0.6) !important;
+            backdrop-filter: blur(3px);
+            z-index: 1040;
+        }
+        
+        .modal-custom {
+            z-index: 1050 !important;
+        }
+        
+        .config-list-group {
+            max-height: 300px;
+            overflow-y: auto;
+            border-radius: 10px;
+            border: 1px solid rgba(44, 62, 80, 0.1);
+        }
+        
+        .config-list-group .list-group-item {
+            border: none;
+            border-bottom: 1px solid rgba(44, 62, 80, 0.05);
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .config-list-group .list-group-item:hover {
+            background-color: rgba(52, 152, 219, 0.1);
+            transform: translateX(5px);
+        }
+        
+        .config-list-group .list-group-item:last-child {
+            border-bottom: none;
+        }
+        
+        .config-alert {
+            background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+            border: 1px solid #2196F3;
+            border-radius: 10px;
+            color: #1976D2;
+        }
+        
+        .loading-spinner {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 60vh;
+        }
+        
+        .spinner-custom {
+            width: 3rem;
+            height: 3rem;
+            border: 3px solid #ECF0F1;
+            border-top: 3px solid #3498DB;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .last-updated {
+            background: linear-gradient(135deg, #F8F9FA 0%, #ECF0F1 100%);
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+            color: #7F8C8D;
+            font-size: 0.875rem;
+        }
+        
+        /* Monochromatic color classes */
+        .text-primary-blue { color: #3498DB !important; }
+        .text-dark-gray { color: #2C3E50 !important; }
+        .text-medium-gray { color: #34495E !important; }
+        .text-light-gray { color: #7F8C8D !important; }
+        .text-white { color: #FFFFFF !important; }
+        
+        /* Background classes */
+        .bg-primary-blue { background-color: #3498DB !important; }
+        .bg-dark-gray { background-color: #2C3E50 !important; }
+        .bg-medium-gray { background-color: #34495E !important; }
+        .bg-light-gray { background-color: #7F8C8D !important; }
+        .bg-white { background-color: #FFFFFF !important; }
+        
+        /* Bold accent color for CTAs and important elements */
+        .text-accent { color: #3498DB !important; }
+        .bg-accent { background-color: #3498DB !important; }
+        
+        /* Custom button styles */
+        .btn-outline-primary-blue {
+            color: #3498DB;
+            border-color: #3498DB;
+        }
+        
+        .btn-outline-primary-blue:hover {
+            background-color: #3498DB;
+            border-color: #3498DB;
+            color: #FFFFFF;
+        }
+        
+        /* Typography */
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+        }
+        
+        /* Focus states for accessibility */
+        .btn:focus, .form-control:focus {
+            box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        const GitDashboard = () => {
+            const [data, setData] = useState(null);
+            const [loading, setLoading] = useState(true);
+            const [connected, setConnected] = useState(false);
+            const [showConfig, setShowConfig] = useState(false);
+            const [config, setConfig] = useState({});
+            const wsRef = useRef(null);
+            const prTableRef = useRef(null);
+            const repoTableRef = useRef(null);
+
+            useEffect(() => {
+                connectWebSocket();
+                fetchConfig();
+                return () => {
+                    if (wsRef.current) {
+                        wsRef.current.close();
+                    }
+                };
+            }, []);
+
+            // Initialize DataTables when data changes
+            useEffect(() => {
+                if (data && !loading) {
+                    initializeDataTables();
+                }
+            }, [data, loading]);
+
+            const initializeDataTables = () => {
+                // Custom sorting function for date strings like "2d ago", "203d ago"
+                $.extend($.fn.dataTable.ext.type.order, {
+                    'date-ago-pre': function(data) {
+                        if (data === 'Just now') return 0;
+                        if (data === '') return 999999;
+                        
+                        const match = data.match(/(\d+)([hd]) ago/);
+                        if (!match) return 999999;
+                        
+                        const value = parseInt(match[1]);
+                        const unit = match[2];
+                        
+                        // Convert to hours for consistent sorting
+                        if (unit === 'd') return value * 24;
+                        if (unit === 'h') return value;
+                        return 999999;
+                    }
+                });
+
+                // Initialize PR DataTable
+                if (prTableRef.current && !$.fn.DataTable.isDataTable(prTableRef.current)) {
+                    $(prTableRef.current).DataTable({
+                        responsive: true,
+                        pageLength: 25,
+                        order: [[4, 'asc']], // Sort by Updated column (index 4) in ascending order
+                        columnDefs: [
+                            { targets: [0], type: 'num' },
+                            { targets: [4], type: 'date-ago' }
+                        ],
+                        language: {
+                            search: "Filter PRs:",
+                            lengthMenu: "Show _MENU_ PRs per page",
+                            info: "Showing _START_ to _END_ of _TOTAL_ PRs"
+                        },
+                        dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>' +
+                             '<"row"<"col-sm-12"tr>>' +
+                             '<"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
+                        classes: {
+                            sTable: "table table-custom"
+                        }
+                    });
+                }
+
+                // Initialize Repository DataTable
+                if (repoTableRef.current && !$.fn.DataTable.isDataTable(repoTableRef.current)) {
+                    $(repoTableRef.current).DataTable({
+                        responsive: true,
+                        pageLength: 10,
+                        order: [[2, 'desc']],
+                        columnDefs: [
+                            { targets: [2], type: 'date' }
+                        ],
+                        language: {
+                            search: "Filter Repositories:",
+                            lengthMenu: "Show _MENU_ repositories per page",
+                            info: "Showing _START_ to _END_ of _TOTAL_ repositories"
+                        },
+                        dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>' +
+                             '<"row"<"col-sm-12"tr>>' +
+                             '<"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
+                        classes: {
+                            sTable: "table table-custom"
+                        }
+                    });
+                }
+            };
+
+            const connectWebSocket = () => {
+                const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+                const ws = new WebSocket(`${protocol}//${window.location.host}/ws`);
+                wsRef.current = ws;
+
+                ws.onopen = () => {
+                    setConnected(true);
+                    console.log('WebSocket connected');
+                };
+
+                ws.onmessage = (event) => {
+                    const newData = JSON.parse(event.data);
+                    setData(newData);
+                    setLoading(false);
+                };
+
+                ws.onclose = () => {
+                    setConnected(false);
+                    console.log('WebSocket disconnected');
+                    setTimeout(connectWebSocket, 5000);
+                };
+
+                ws.onerror = (error) => {
+                    console.error('WebSocket error:', error);
+                };
+            };
+
+            const fetchConfig = async () => {
+                try {
+                    const response = await fetch('/api/config');
+                    const configData = await response.json();
+                    setConfig(configData);
+                } catch (error) {
+                    console.error('Error fetching config:', error);
+                }
+            };
+
+            const formatDate = (dateString) => {
+                const date = new Date(dateString);
+                const now = new Date();
+                const diff = now - date;
+                const hours = Math.floor(diff / (1000 * 60 * 60));
+                const days = Math.floor(hours / 24);
+
+                if (days > 0) return `${days}d ago`;
+                if (hours > 0) return `${hours}h ago`;
+                return 'Just now';
+            };
+
+            const formatUserName = (fullName) => {
+                // Handle format like "Dheeraj-Jadhav-Infrrd" -> "Dheeraj"
+                if (!fullName) return '';
+                
+                const parts = fullName.split('-');
+                if (parts.length >= 1) {
+                    // Capitalize first letter of first name
+                    const firstName = parts[0];
+                    return firstName.charAt(0).toUpperCase() + firstName.slice(1).toLowerCase();
+                }
+                return fullName;
+            };
+
+            const getStatusBadge = (pr) => {
+                if (pr.needs_attention) return <span className="status-badge status-attention">Needs Attention</span>;
+                if (pr.ci_status === 'success') return <span className="status-badge status-success">CI Success</span>;
+                if (pr.ci_status === 'failure') return <span className="status-badge status-failure">CI Failure</span>;
+                return <span className="status-badge status-pending">CI Pending</span>;
+            };
+
+            const ConfigModal = () => (
+                <div className="modal fade show" style={{display: 'block', zIndex: 1050}} tabIndex="-1">
+                    <div className="modal-dialog modal-custom">
+                        <div className="modal-content">
+                            <div className="modal-header">
+                                <h5 className="modal-title">
+                                    <i className="bi bi-gear-fill me-2"></i>
+                                    Dashboard Configuration
+                                </h5>
+                                <button type="button" className="btn-close btn-close-white" onClick={() => setShowConfig(false)}></button>
+                            </div>
+                            <div className="modal-body">
+                                <div className="row g-4">
+                                    <div className="col-lg-6">
+                                        <div className="mb-4">
+                                            <label className="form-label fw-bold text-dark-gray mb-3">
+                                                <i className="bi bi-git me-2 text-primary-blue"></i>
+                                                Repositories ({config.repositories?.length || 0})
+                                            </label>
+                                            <div className="config-list-group">
+                                                {config.repositories?.map((repo, index) => (
+                                                    <div key={index} className="list-group-item list-group-item-action">
+                                                        <i className="bi bi-git me-2 text-primary-blue"></i>
+                                                        <span className="fw-medium">{repo}</span>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="col-lg-6">
+                                        <div className="mb-4">
+                                            <label className="form-label fw-bold text-dark-gray mb-3">
+                                                <i className="bi bi-people me-2 text-primary-blue"></i>
+                                                Team Members ({config.team_members?.length || 0})
+                                            </label>
+                                            <div className="config-list-group">
+                                                {config.team_members?.map((member, index) => (
+                                                    <div key={index} className="list-group-item list-group-item-action">
+                                                        <i className="bi bi-person-fill me-2 text-primary-blue"></i>
+                                                        <span className="fw-medium">{member}</span>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="row">
+                                    <div className="col-12">
+                                        <label className="form-label fw-bold text-dark-gray mb-3">
+                                            <i className="bi bi-clock me-2 text-primary-blue"></i>
+                                            Refresh Settings
+                                        </label>
+                                        <div className="config-alert">
+                                            <div className="d-flex align-items-center">
+                                                <i className="bi bi-clock me-2"></i>
+                                                <span className="fw-medium">Auto-refresh every {config.refresh_interval} seconds</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="modal-footer">
+                                <button type="button" className="btn btn-primary-custom btn-custom" onClick={() => setShowConfig(false)}>
+                                    <i className="bi bi-check-circle me-2"></i>
+                                    Got it
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="modal-backdrop fade show" style={{zIndex: 1040}}></div>
+                </div>
+            );
+
+            if (loading) {
+                return (
+                    <div className="loading-spinner">
+                        <div className="text-center">
+                            <div className="spinner-custom mb-3"></div>
+                            <h4 className="text-muted">Loading Dashboard...</h4>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="dashboard-container">
+                    {/* Header */}
+                    <nav className="navbar navbar-expand-lg navbar-custom">
+                        <div className="container-fluid">
+                            <span className="navbar-brand">
+                                <i className="bi bi-git me-2"></i>
+                                Git Team Dashboard
+                            </span>
+                            <div className="d-flex align-items-center">
+                                <div className="connection-status me-3">
+                                    <div className={`status-dot ${connected ? 'connected' : 'disconnected'}`}></div>
+                                    <span>{connected ? 'Connected' : 'Disconnected'}</span>
+                                </div>
+                                <button
+                                    onClick={() => setShowConfig(true)}
+                                    className="btn btn-light btn-custom"
+                                >
+                                    <i className="bi bi-gear me-2"></i>
+                                    Config
+                                </button>
+                            </div>
+                        </div>
+                    </nav>
+
+                    {/* Stats */}
+                    {data?.stats && (
+                        <div className="container-fluid py-4">
+                            <div className="row g-4">
+                                <div className="col-md-4">
+                                    <div className="card stats-card h-100">
+                                        <div className="card-body text-center">
+                                            <div className="stats-number text-primary-blue">{data.stats.total_prs}</div>
+                                            <div className="stats-label">Total PRs</div>
+                                            <i className="bi bi-git text-primary-blue" style={{fontSize: '2rem'}}></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="col-md-4">
+                                    <div className="card stats-card h-100">
+                                        <div className="card-body text-center">
+                                            <div className="stats-number text-primary-blue">{data.stats.team_prs}</div>
+                                            <div className="stats-label">Team PRs</div>
+                                            <i className="bi bi-people text-primary-blue" style={{fontSize: '2rem'}}></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="col-md-4">
+                                    <div className="card stats-card h-100">
+                                        <div className="card-body text-center">
+                                            <div className="stats-number text-light-gray">{data.stats.needs_attention}</div>
+                                            <div className="stats-label">Needs Attention</div>
+                                            <i className="bi bi-exclamation-triangle text-light-gray" style={{fontSize: '2rem'}}></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Main Content */}
+                    <div className="container-fluid pb-4">
+                        <div className="row g-4">
+                            {/* Repositories (Left Sidebar) */}
+                            <div className="col-lg-4">
+                                <div className="content-card h-100">
+                                    <div className="card-header">
+                                        <h5 className="card-title">
+                                            <i className="bi bi-folder text-primary-blue"></i>
+                                            Repositories
+                                        </h5>
+                                    </div>
+                                    <div className="card-body">
+                                        <table ref={repoTableRef} className="display responsive nowrap w-100">
+                                            <thead>
+                                                <tr>
+                                                    <th>Repository</th>
+                                                    <th>Last Commit</th>
+                                                    <th>Updated</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {data?.repositories?.map(repo => (
+                                                    <tr key={repo.full_name}>
+                                                        <td className="fw-medium">{repo.name}</td>
+                                                        <td className="font-monospace small">{repo.last_commit?.sha || 'N/A'}</td>
+                                                        <td>{repo.last_commit?.date ? formatDate(repo.last_commit.date) : 'N/A'}</td>
+                                                        <td>
+                                                            <a
+                                                                href={repo.url}
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                                className="btn btn-sm btn-outline-primary-blue"
+                                                            >
+                                                                <i className="bi bi-box-arrow-up-right"></i>
+                                                            </a>
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Pull Requests (Right Content) */}
+                            <div className="col-lg-8">
+                                <div className="content-card h-100">
+                                    <div className="card-header">
+                                        <h5 className="card-title">
+                                            <i className="bi bi-git text-primary-blue"></i>
+                                            Pull Requests
+                                        </h5>
+                                    </div>
+                                    <div className="card-body">
+                                        <table ref={prTableRef} className="display responsive nowrap w-100 pr-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>PR #</th>
+                                                    <th>Title</th>
+                                                    <th>Author</th>
+                                                    <th>Repository</th>
+                                                    <th>Updated</th>
+                                                    <th>Status</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {data?.pull_requests?.map(pr => (
+                                                    <tr key={`${pr.repo}-${pr.id}`}>
+                                                        <td className="fw-medium">#{pr.id}</td>
+                                                        <td className="title-cell text-truncate">{pr.title}</td>
+                                                        <td className="author-cell">{formatUserName(pr.author)}</td>
+                                                        <td className="repo-cell">{pr.repo}</td>
+                                                        <td>{formatDate(pr.updated_at)}</td>
+                                                        <td className="status-cell">{getStatusBadge(pr)}</td>
+                                                        <td className="actions-cell">
+                                                            <div className="btn-group btn-group-sm">
+                                                                <a
+                                                                    href={pr.url}
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                    className="btn btn-outline-primary-blue"
+                                                                    title="View PR"
+                                                                >
+                                                                    <i className="bi bi-eye"></i>
+                                                                </a>
+                                                                <button
+                                                                    onClick={() => navigator.clipboard.writeText(`git checkout ${pr.branch}`)}
+                                                                    className="btn btn-outline-primary-blue"
+                                                                    title="Copy checkout command"
+                                                                >
+                                                                    <i className="bi bi-clipboard"></i>
+                                                                </button>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Last Updated Info */}
+                        {data?.last_updated && (
+                            <div className="row mt-4">
+                                <div className="col-12">
+                                    <div className="last-updated">
+                                        <i className="bi bi-clock me-2"></i>
+                                        Last updated: {formatDate(data.last_updated)}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+
+                    {showConfig && <ConfigModal />}
+                </div>
+            );
+        };
+
+        ReactDOM.render(React.createElement(GitDashboard), document.getElementById('root'));
+    </script>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

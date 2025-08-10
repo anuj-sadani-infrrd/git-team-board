@@ -1,0 +1,33 @@
+# Git Dashboard Configuration Template
+# Copy this file to config.yaml and update with your settings
+
+# GitHub Personal Access Token
+# IMPORTANT: Never commit your actual token to version control!
+# Use environment variables instead: export GITHUB_TOKEN="your_token_here"
+# Or replace this with your actual token (but be careful!)
+github_token: "your_github_token_here"
+
+# Server configuration
+port: 8000
+refresh_interval: 300  # 5 minutes
+
+# Repositories to monitor
+# Format: "owner/repository-name"
+repositories:
+  - "octocat/Hello-World"
+  - "your-org/your-repo"
+  - "another-org/another-repo"
+  # Add more repositories as needed
+
+# Team members to track
+# Use GitHub usernames (without @ symbol)
+team_members:
+  - "octocat"
+  - "your-username"
+  - "another-username"
+  # Add more team members as needed
+
+# Optional: Custom settings
+# These can be overridden by environment variables
+# GITHUB_PORT=8000
+# GITHUB_REFRESH_INTERVAL=300 
